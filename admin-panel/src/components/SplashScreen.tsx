@@ -1,0 +1,152 @@
+import React, { useState, useRef, useEffect } from "react";
+
+interface SplashScreenProps {
+  onGetStarted: () => void;
+  onLogIn: () => void;
+}
+
+export const FWLogo: React.FC<{ size?: "sm" | "md" | "lg"; className?: string }> = ({
+  size = "md",
+  className = "",
+}) => {
+  const hClass = size === "sm" ? "h-8" : size === "lg" ? "h-14" : "h-11";
+  return (
+    <img
+      src="/logo_initials.png"
+      alt="FW"
+      className={`${hClass} w-auto object-contain select-none ${className}`}
+    />
+  );
+};
+
+export const SplashScreen: React.FC<SplashScreenProps> = ({ onGetStarted, onLogIn }) => {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Synchronize background video to loop seamlessly between 50 and 55 seconds without interruption
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const handleLoadedMetadata = () => {
+      if (video.duration >= 50) {
+        video.currentTime = 50;
+        video.play().catch(() => {});
+      }
+    };
+
+    const handleTimeUpdate = () => {
+      if (video.currentTime >= 55 || video.currentTime < 50) {
+        video.currentTime = 50;
+      }
+    };
+
+    video.addEventListener("loadedmetadata", handleLoadedMetadata);
+    video.addEventListener("timeupdate", handleTimeUpdate);
+    if (video.readyState >= 1 && (video.currentTime < 50 || video.currentTime >= 55)) {
+      video.currentTime = 50;
+      video.play().catch(() => {});
+    }
+
+    return () => {
+      video.removeEventListener("loadedmetadata", handleLoadedMetadata);
+      video.removeEventListener("timeupdate", handleTimeUpdate);
+    };
+  }, []);
+
+  return (
+    <div className="relative w-full h-[100dvh] max-h-[100dvh] bg-black flex flex-col justify-between overflow-hidden select-none font-sans p-0 m-0">
+      {/* Background Video Layer */}
+      <div className="absolute inset-0 z-0 overflow-hidden bg-black pointer-events-none">
+        <video
+          ref={videoRef}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover filter brightness-[0.45] contrast-125 scale-105"
+          src="/videos/onboarding_bg.mp4"
+        />
+
+        {/* Ambient Dark Gradient Overlays */}
+        <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px]" />
+        <div className="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-black/80 via-black/40 to-transparent pointer-events-none" />
+        <div className="absolute bottom-0 left-0 right-0 h-[460px] bg-gradient-to-t from-black via-black/95 via-45% to-transparent pointer-events-none" />
+      </div>
+
+      {/* Top Bar: FW on left, Log In on right */}
+      <header className="relative z-10 w-full max-w-6xl mx-auto flex items-center justify-between px-6 pt-6 sm:pt-8 shrink-0">
+        <div className="flex items-center gap-3">
+          <FWLogo size="md" />
+        </div>
+
+        <button
+          onClick={onLogIn}
+          className="px-5 py-2 rounded-full bg-[#2b2b2b]/80 hover:bg-[#383838] active:scale-95 transition-all text-sm font-medium text-white backdrop-blur-md cursor-pointer shadow-md"
+        >
+          Log In
+        </button>
+      </header>
+
+      {/* Main Content Area: Anchored cleanly to bottom without scroll */}
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-6 pb-8 sm:pb-10 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 lg:gap-12">
+        {/* Left Column (Desktop Showcase) */}
+        <div className="hidden lg:flex flex-col space-y-4 max-w-xl mb-4">
+          <h2 className="text-4xl xl:text-5xl font-black text-white leading-tight tracking-tight">
+            Watch the world&apos;s greatest movies in <span className="text-[#00E676]">Luganda</span>.
+          </h2>
+
+          <p className="text-neutral-300 text-sm xl:text-base leading-relaxed font-normal">
+            Experience premium blockbusters, Hollywood hits, Korean dramas, Indian action, and anime with legendary translations from VJ Junior, VJ Emmy, VJ Jingo, VJ Isma Pro, and more.
+          </p>
+        </div>
+
+        {/* Right / Bottom Card Area: Sleek PC Widescreen Glassmorphic Card */}
+        <div className="w-full max-w-md lg:max-w-md space-y-4 bg-transparent lg:bg-white/[0.04] lg:p-8 lg:rounded-[28px] lg:border lg:border-white/10 lg:backdrop-blur-2xl shadow-2xl">
+          {/* Headlines */}
+          <div className="space-y-2">
+            <h1 className="text-[28px] sm:text-[32px] font-extrabold text-white leading-[1.18] tracking-tight">
+              The greatest stories,
+              <br />
+              all in one place.
+            </h1>
+
+            <p className="text-[13.5px] sm:text-[14px] text-neutral-300 leading-snug font-normal max-w-sm">
+              Unlimited streaming for movies, series &amp; exclusive hits translated by top Ugandan VJs.
+            </p>
+          </div>
+
+          {/* Pagination Indicator */}
+          <div className="flex items-center gap-1.5 pt-1 pb-1">
+            <button
+              onClick={() => setActiveSlide(0)}
+              className={`transition-all duration-200 rounded-full ${
+                activeSlide === 0
+                  ? "w-6 h-1.5 bg-[#00E676]"
+                  : "w-1.5 h-1.5 bg-neutral-600 hover:bg-neutral-500"
+              }`}
+              aria-label="Slide 1"
+            />
+            <button
+              onClick={() => setActiveSlide(1)}
+              className={`transition-all duration-200 rounded-full ${
+                activeSlide === 1
+                  ? "w-6 h-1.5 bg-[#00E676]"
+                  : "w-1.5 h-1.5 bg-neutral-600 hover:bg-neutral-500"
+              }`}
+              aria-label="Slide 2"
+            />
+          </div>
+
+          {/* Get Started Button */}
+          <button
+            onClick={onGetStarted}
+            className="w-full h-[52px] sm:h-14 rounded-full bg-[#00E676] hover:bg-[#00c853] text-black font-extrabold text-[15px] sm:text-base flex items-center justify-center transition-all duration-150 active:scale-[0.98] cursor-pointer shadow-lg shadow-[#00E676]/20"
+          >
+            Get Started
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
