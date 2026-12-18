@@ -3,6 +3,8 @@
   "version": "1.0.56",
   "private": true,
   "scripts": {
-    "build": "rm -rf dist && mkdir -p dist && mkdir -p dist/store dist/adminpanel && cp web/index.html dist/index.html && cd store && npm install && npm run build && cp -r dist/* ../dist/store/ && cd ../admin-panel && npm install && npm run build && cp -r dist/* ../dist/adminpanel/"
+    "dev": "cd store && npm run dev",
+    "start": "cd store && npm run preview",
+    "build": "rm -rf dist && mkdir -p dist dist/store dist/adminpanel && cp web/index.html dist/index.html && cd store && npm run build && cp -r dist/* ../dist/store/ && cd ../admin-panel && npm run build && cp -r dist/* ../dist/adminpanel/"
   }
 }
