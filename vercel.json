@@ -1,9 +1,19 @@
 {
   "version": 2,
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
+  "buildCommand": "cd store && npm install && npm run build",
+  "outputDirectory": "store/dist",
   "framework": "vite",
+  "crons": [
+    {
+      "path": "/api/cron-munowatch",
+      "schedule": "*/15 * * * *"
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"
